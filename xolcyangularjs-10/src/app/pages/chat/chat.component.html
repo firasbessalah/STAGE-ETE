@@ -1,0 +1,94 @@
+<div class="container-fluid chat-container">
+  <div class="row">
+    <div class="col">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">MobAi Assistant</h5>
+          <button class="btn btn-sm btn-outline-light" (click)="toggleHistory()">
+            <i-feather name="clock"></i-feather>
+            <span class="d-none d-md-inline ms-1">Home</span>
+          </button>
+        </div>
+        
+        <div class="card-body chat-body" #messageContainer>
+          <div *ngFor="let message of messages" class="mb-3">
+            <div *ngIf="message.sender === 'bot'" class="d-flex align-items-start">
+              <div class="flex-shrink-0 me-2">
+                <i-feather name="message-square" class="text-primary"></i-feather>
+              </div>
+              <div class="flex-grow-1">
+                <div class="alert alert-light">
+                  <div [innerHTML]="formatText(message.text)"></div>
+                  <div *ngIf="message.programs?.length" class="mt-2">
+                    <div *ngFor="let program of message.programs; let i = index" class="program-card p-2 mb-2 border rounded">
+                      <h6>{{i+1}}. {{program.name || 'Unknown Program'}}</h6>
+                      <p class="mb-1"><small>Conditions: {{program.conditions || 'Not specified'}}</small></p>
+                      <p class="mb-0"><small>Country: {{program.country || 'Not specified'}}</small></p>
+                    </div>
+                  </div>
+                  <small class="text-muted">{{ message.timestamp | date:'shortTime' }}</small>
+                </div>
+              </div>
+            </div>
+            
+            <div *ngIf="message.sender === 'user'" class="d-flex align-items-start justify-content-end">
+              <div class="flex-grow-1 text-end">
+                <div class="alert alert-primary">
+                  {{message.text}}
+                  <small class="text-muted d-block">{{ message.timestamp | date:'shortTime' }}</small>
+                </div>
+              </div>
+              <div class="flex-shrink-0 ms-2">
+                <i-feather name="user" class="text-primary"></i-feather>
+              </div>
+            </div>
+          </div>
+          
+          <div *ngIf="isLoading" class="text-center py-2">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-footer">
+          <div class="input-group">
+            <input type="text" 
+                   class="form-control" 
+                   [(ngModel)]="newMessage" 
+                   placeholder="Type your question..."
+                   (keyup.enter)="sendMessage()">
+            <button class="btn btn-primary" 
+                    (click)="sendMessage()"
+                    [disabled]="!newMessage.trim() || isLoading">
+              <i-feather name="send"></i-feather>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="history-panel" *ngIf="showHistoryPanel" (click)="onHistoryClick()">
+  <div class="history-header">
+    <h5>Chat History</h5>
+    <button class="btn btn-sm" (click)="toggleHistory()">
+      <i-feather name="x"></i-feather>
+    </button>
+  </div>
+  
+  <div class="conversation-list">
+    <div *ngFor="let conv of conversations" 
+         class="conversation-item"
+         (click)="loadConversation(conv.id)">
+      <div class="conv-preview">
+        <strong>{{ conv.title }}</strong>
+        <small>{{ conv.lastMessage | slice:0:30 }}{{ conv.lastMessage.length > 30 ? '...' : '' }}</small>
+      </div>
+      <div class="conv-date">
+        {{ conv.updatedAt | date:'shortTime' }}
+      </div>
+    </div>
+  </div>
+</div>

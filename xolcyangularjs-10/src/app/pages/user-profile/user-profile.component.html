@@ -1,0 +1,78 @@
+<div class="user-profile-container">
+  <div class="header">
+    <h2>User Profile</h2>
+    <div class="header-buttons">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Back</button>
+      <button type="button" class="btn btn-primary" (click)="onSave()">Save</button>
+    </div>
+  </div>
+
+  <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+    <!-- Basic Info Section -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Basic Info</h3>
+      </div>
+
+      <div class="profile-header">
+   <div class="profile-avatar">
+  <!-- Add error handling for broken images -->
+  <img [src]="imagePreview" 
+       (error)="imagePreview"
+       alt="Profile" />
+  <div class="form-group">
+    <label for="image" class="upload-label">Change Profile Image:</label>
+    <input type="file" id="image" 
+           accept="image/jpeg,image/jpg,image/png,image/gif" 
+           (change)="onFileSelected($event)" 
+           class="form-control file-input" />
+  </div>
+</div>
+        <div class="profile-info">
+          <h4>{{ userForm.get('name')?.value }} {{ userForm.get('lastname')?.value }}</h4>
+          <div class="id-badge">
+          
+        
+          </div>
+          <button type="button" class="btn btn-link change-password" (click)="onChangePassword()">
+            🔒 Change Password
+          </button>
+        </div>
+      </div>
+
+      <!-- Show password input when toggled -->
+      <div *ngIf="showPassword" class="form-group">
+        <label for="password">New Password:</label>
+        <input type="password" id="password" formControlName="password" class="form-control" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">First Name:</label>
+          <input type="text" id="name" formControlName="name" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="lastname">Last Name:</label>
+          <input type="text" id="lastname" formControlName="lastname" class="form-control" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" formControlName="email" class="form-control" />
+      </div>
+
+      <div class="form-group">
+        <label for="university">University:</label>
+        <input type="text" id="university" formControlName="university" class="form-control" />
+      </div>
+
+      <div class="form-group">
+        <label for="level">Level:</label>
+        <input type="text" id="level" formControlName="level" class="form-control" />
+      </div>
+    </div>
+  </form>
+  <p *ngIf="uploadMessage" [ngClass]="{'error': uploadMessage.includes('failed') || uploadMessage.includes('invalid'), 'success': uploadMessage.includes('successfully')}">{{ uploadMessage }}</p>
+</div>
+<app-footer></app-footer>
